@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 2 — How Devices Connect</title>
+<style>
+:root{
+  --ink:#24334b;
+  --purple:#7045c7;
+  --purpleLight:#f0e7ff;
+  --blue:#2174aa;
+  --blueLight:#e5f4ff;
+  --green:#176c58;
+  --greenLight:#e1f5e8;
+  --peach:#fff0df;
+  --yellow:#ffe27c;
+  --paper:#fffdf7;
+  --line:#dddce9;
+}
+*{box-sizing:border-box}
+html,body{
+  width:100%;
+  height:100%;
+  margin:0;
+  overflow:hidden;
+}
+body{
+  color:var(--ink);
+  font-family:Arial,Helvetica,sans-serif;
+  background-color:#f1edff;
+  background-image:radial-gradient(#d7ccf1 1.5px,transparent 1.5px);
+  background-size:24px 24px;
+}
+button,input,select,textarea{font:inherit}
+button{
+  cursor:pointer;
+  border:2px solid var(--line);
+  background:#fff;
+  color:var(--ink);
+  border-radius:14px;
+  padding:10px 15px;
+  font-weight:700;
+}
+button:hover{background:var(--purpleLight);border-color:#b8a1e4}
+button:disabled{cursor:default;opacity:.45}
+button.primary{background:var(--purple);color:#fff;border-color:var(--purple)}
+button.primary:hover{background:#56309f}
+button.small{padding:8px 11px;font-size:13px}
+button:focus-visible,input:focus-visible,
+textarea:focus-visible,select:focus-visible{
+  outline:3px solid var(--blue);
+  outline-offset:2px;
+}
+button,input,textarea,select{touch-action:manipulation}
+[hidden]{display:none!important}
+
+#app{
+  width:100%;
+  height:100%;
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+header{
+  flex-shrink:0;
+  background:var(--paper);
+  border-bottom:3px solid #e6dcf8;
+  padding:10px 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.brandline{display:flex;align-items:center;gap:10px;min-width:0}
+.mascot{
+  display:grid;place-items:center;
+  background:var(--yellow);border-radius:15px;
+  width:42px;height:42px;font-size:25px;
+  transform:rotate(-5deg);flex-shrink:0;
+}
+header strong{font-size:17px}
+header small{display:block;color:#647086;margin-top:3px;font-size:12px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+main{
+  flex:1;
+  min-height:0;
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  padding:10px 16px 8px;
+  overflow:hidden;
+}
+#viewport{
+  flex:1;
+  min-height:0;
+  width:100%;
+  position:relative;
+  overflow:hidden;
+}
+.board{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:1140px;
+  transform-origin:top left;
+  border:3px solid #fff;
+  border-radius:28px;
+  background:var(--paper);
+  overflow:hidden;
+  box-shadow:0 8px 0 #dcd3ed,0 12px 30px #30224a14;
+  visibility:hidden;
+}
+.ribbon{
+  height:10px;
+  background:linear-gradient(90deg,#9970dc 0 25%,#59b9cb 25% 50%,#f4c34b 50% 75%,#7bc6a1 75%);
+}
+.slide{
+  padding:25px 34px 22px;
+  min-height:620px;
+  display:flex;
+  flex-direction:column;
+}
+.kicker{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;color:var(--purple);font-size:14px;
+  font-weight:800;letter-spacing:.5px;
+}
+.pill{
+  display:inline-block;
+  background:var(--purpleLight);color:var(--purple);
+  border-radius:25px;padding:8px 13px;
+  font-size:15px;font-weight:700;
+}
+h1{
+  font-size:60px;line-height:1.05;
+  letter-spacing:-1.8px;margin:18px 0;
+}
+h2{
+  font-size:40px;line-height:1.15;
+  letter-spacing:-.8px;margin:17px 0 12px;
+}
+h3{font-size:23px;margin:8px 0}
+p,li{font-size:22px;line-height:1.45}
+p{margin:8px 0 15px}
+.sub{color:#5d6b80}
+.tiny{font-size:14px;line-height:1.5;color:#5d6b80}
+.hero{
+  display:grid;grid-template-columns:1.15fr 1fr;
+  gap:25px;align-items:center;flex:1;
+}
+.hero>div{min-width:0}
+.hero .picture{height:275px}
+.picture{
+  height:125px;display:flex;
+  justify-content:center;align-items:center;
+}
+.picture svg{width:220px;height:100%;max-width:100%}
+.hero .picture svg{width:100%;height:100%}
+.grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;margin:15px 0;
+}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{
+  border:2px solid #e3d9f3;
+  border-radius:23px;padding:18px;
+  background:#f5eeff;min-width:0;
+}
+.card.blue{background:var(--blueLight);border-color:#c5e6f8}
+.card.green{background:var(--greenLight);border-color:#bfe1cc}
+.card.peach{background:var(--peach);border-color:#f0d7bc}
+.card.yellow{background:#fff8d8;border-color:#f0df9c}
+.card.center{text-align:center}
+.card p{font-size:20px}
+button.card{width:100%;font-weight:400;box-shadow:0 5px 0 #e3daee}
+button.card h3{font-weight:800}
+.bubble{
+  background:#fff1c8;border:2px solid #f1d474;
+  border-radius:18px;padding:15px 19px;
+  font-size:23px;line-height:1.4;margin:15px 0;
+}
+.tip{
+  background:var(--blueLight);
+  border-left:5px solid #58a7cf;
+  padding:13px 17px;border-radius:0 15px 15px 0;
+  font-size:20px;line-height:1.5;
+}
+.steps{margin:15px 0}
+.step{
+  display:flex;align-items:center;gap:14px;
+  margin:16px 0;font-size:23px;line-height:1.4;
+}
+.num{
+  width:40px;height:40px;flex-shrink:0;
+  border-radius:14px;background:var(--purple);color:#fff;
+  display:grid;place-items:center;font-weight:800;
+}
+.foot{
+  display:flex;justify-content:space-between;gap:15px;
+  align-items:center;margin-top:auto;padding-top:20px;
+  color:#637087;font-size:14px;
+}
+.nav{
+  flex-shrink:0;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:10px;
+  padding-top:10px;
+}
+.navgroup{display:flex;gap:7px;align-items:center}
+.progress{
+  flex-shrink:0;height:6px;
+  background:#d9cdea;border-radius:8px;
+  margin-top:8px;overflow:hidden;
+}
+.progress div{height:100%;background:var(--purple);transition:width .2s}
+.feedback{
+  padding:12px 16px;border-radius:13px;
+  background:var(--blueLight);color:#225372;
+  font-size:19px;line-height:1.45;margin:12px 0;
+}
+.feedback:empty{display:none}
+.optionrow{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.optionrow button{min-width:110px}
+.reveal{font-size:19px;line-height:1.5;margin-top:12px;color:#42566c}
+.flow{
+  display:grid;grid-template-columns:1fr auto 1fr auto 1fr;
+  gap:12px;align-items:center;margin:17px 0;
+}
+.arrow{font-size:34px;color:var(--purple);text-align:center}
+.flow .picture{height:100px}
+.flow .card p{font-size:18px}
+.mapgrid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;margin:15px 0;
+}
+.mapnode{
+  text-align:left;border:2px solid #d9d4e5;
+  border-radius:19px;padding:12px;
+  background:#fff;min-height:116px;
+}
+.mapnode:nth-child(4n+1){background:#f1e8ff}
+.mapnode:nth-child(4n+2){background:#e4f5ff}
+.mapnode:nth-child(4n+3){background:#fff3ce}
+.mapnode:nth-child(4n){background:#e7f5e9}
+.mapnode.current{border:3px solid var(--purple)}
+.mapnode .week{
+  display:flex;justify-content:space-between;
+  align-items:center;font-size:13px;color:#525e73;
+}
+.mapnode .emoji{font-size:25px}
+.mapnode strong{display:block;font-size:17px;line-height:1.25;margin-top:6px}
+select,input[type="text"]{
+  width:100%;padding:10px;background:#fff;
+  border:2px solid #d8d0e7;border-radius:11px;
+  font-size:17px;color:var(--ink);
+}
+textarea{
+  display:block;
+  width:100%;height:86px;min-height:86px;
+  border:2px solid #d8d0e7;border-radius:14px;
+  padding:12px;font-size:20px;line-height:1.4;
+  background:#fff;color:var(--ink);
+  resize:none;overflow:hidden;
+  margin:5px 0 10px;
+}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{
+  text-align:left;border:1px solid var(--line);
+  padding:10px;font-size:17px;line-height:1.45;
+}
+th{background:var(--purpleLight)}
+.paperline{border-bottom:1px solid #888;height:30px}
+.checkcard label{
+  display:block;font-size:17px;font-weight:700;margin:8px 0;
+}
+.statusrow{
+  display:flex;gap:8px;flex-wrap:wrap;
+  justify-content:center;margin:16px 0;
+}
+.status{
+  display:inline-block;padding:8px 12px;border-radius:20px;
+  background:#eee;color:#526076;font-size:15px;font-weight:700;
+}
+.status.on{background:var(--greenLight);color:var(--green)}
+.status.off{background:#f9e2df;color:#8a403b}
+.relaynode.active{box-shadow:0 0 0 4px #d2b9f3}
+.relaynode.blocked{border-color:#c97563;background:#fff0eb}
+
+.overlay{
+  position:fixed;inset:0;z-index:100;
+  background:#25203f99;
+  overflow:hidden;
+}
+.overlayViewport{
+  position:absolute;inset:20px;
+  overflow:hidden;
+}
+.overlayPanel{
+  position:absolute;left:50%;top:50%;
+  width:850px;
+  transform-origin:top left;
+  border:3px solid #d8c6f1;
+  border-radius:25px;padding:25px;
+  background:var(--paper);
+  visibility:hidden;
+}
+.overlayPanel.notesPanel{background:#fff6d9;border-color:#d2b04c}
+.modalhead{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:10px;
+}
+#overlayBody p,#overlayBody li{font-size:21px;line-height:1.55}
+#overlayBody h2{font-size:34px}
+.toast{
+  position:fixed;bottom:75px;left:50%;
+  transform:translateX(-50%);
+  background:#44345f;color:#fff;
+  border-radius:14px;padding:12px 16px;
+  max-width:90%;z-index:200;
+  font-size:15px;line-height:1.4;
+}
+html:fullscreen,html:-webkit-full-screen{overflow:hidden}
+#printSheet{display:none}
+
+@media(max-width:760px){
+  header{padding:7px 9px;gap:7px;flex-wrap:wrap}
+  .mascot{display:none}
+  header strong{font-size:14px}
+  header small{display:none}
+  .tools{gap:4px}
+  button.small{padding:6px 8px;font-size:11px;border-radius:10px}
+  main{padding:5px 7px 6px}
+  .nav{gap:5px;padding-top:6px}
+  .navgroup{gap:4px}
+  .nav button{padding:7px 9px;font-size:12px;border-radius:10px}
+  #counter{font-size:11px;white-space:nowrap}
+  #printButton{font-size:0}
+  #printButton::after{content:"🖨️";font-size:15px}
+  #startButton{font-size:0}
+  #startButton::after{content:"🏠";font-size:15px}
+  .overlayViewport{inset:10px}
+}
+@media(max-height:450px){
+  header{padding:4px 10px}
+  .mascot{display:none}
+  header small{display:none}
+  button.small{padding:5px 9px}
+  main{padding-top:4px}
+  .nav{padding-top:4px}
+  .nav button{padding:5px 10px}
+  .progress{margin-top:4px;height:4px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+@media print{
+  html,body{
+    width:auto!important;height:auto!important;
+    overflow:visible!important;background:#fff;
+  }
+  #app,.overlay,.toast{display:none!important}
+  #printSheet{display:block!important;padding:8px;color:#000}
+  #printSheet h1{font-size:25px;letter-spacing:0}
+  #printSheet h2{font-size:21px;letter-spacing:0;margin-top:24px}
+  #printSheet p,#printSheet li{font-size:15px;line-height:1.4}
+  #printSheet th,#printSheet td{font-size:14px;border:1px solid #555}
+  #printSheet .assessment{break-before:page}
+  #printSheet .question{break-inside:avoid;margin:16px 0}
+  #printSheet .tiny{font-size:12px;color:#222}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header>
+    <div class="brandline">
+      <span class="mascot" aria-hidden="true">📶</span>
+      <div>
+        <strong>Our Digital Journey</strong>
+        <small>Week 2 · How Devices Connect</small>
+      </div>
+    </div>
+    <div class="tools">
+      <button id="fullscreenButton" class="small primary" aria-pressed="false">⛶ Full screen</button>
+      <button id="mapButton" class="small">🗺️ Journey</button>
+      <button id="notesButton" class="small" aria-expanded="false">Teacher notes</button>
+      <button id="teacherButton" class="small">Teacher kit</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="viewport">
+      <div id="board" class="board">
+        <div class="ribbon"></div>
+        <section id="slide" class="slide" aria-label="Lesson slide"></section>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Lesson navigation">
+      <div class="navgroup">
+        <button id="back">← Back</button>
+        <span id="counter" class="tiny"></span>
+        <button id="next" class="primary">Next →</button>
+      </div>
+      <div class="navgroup">
+        <button id="startButton" aria-label="Go to start">🏠 Start</button>
+        <button id="printButton" aria-label="Print check sheet">🖨️ Print check sheet</button>
+      </div>
+    </nav>
+    <div class="progress" aria-hidden="true">
+      <div id="progressBar"></div>
+    </div>
+  </main>
+</div>
+
+<div id="overlay" class="overlay" hidden>
+  <div id="overlayViewport" class="overlayViewport">
+    <section id="overlayPanel" class="overlayPanel"
+      role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
+      <div class="modalhead">
+        <span id="overlayLabel" class="pill"></span>
+        <button id="closeOverlay" aria-label="Close panel">✕</button>
+      </div>
+      <h2 id="overlayTitle"></h2>
+      <div id="overlayBody"></div>
+    </section>
+  </div>
+</div>
+
+<section id="printSheet">
+  <h1>Week 2 — How Devices Connect</h1>
+  <p><strong>Activity: Choose the Connection</strong></p>
+  <p>Student ID: ____________________ &nbsp; Date: ____________________</p>
+  <p>Discuss the situations with a partner. Then record your own answers.
+  Your teacher may read the words aloud or record your spoken answer.</p>
+  <h2>My individual connection-choice cards</h2>
+  <p>Write a suitable connection or say when no internet is needed.
+  Explain your choice in everyday words.</p>
+
+  <div class="question">
+    <p><strong>1. Play saved audio through a nearby Bluetooth speaker.</strong></p>
+    <p>My choice: __________________________________________________</p>
+    <p>Why? _______________________________________________________</p>
+  </div>
+  <div class="question">
+    <p><strong>2. Open an online learning website on a school computer.</strong></p>
+    <p>My choice: __________________________________________________</p>
+    <p>Why? _______________________________________________________</p>
+  </div>
+  <div class="question">
+    <p><strong>3. Open a photo already saved on a phone.</strong></p>
+    <p>My choice: __________________________________________________</p>
+    <p>Why? _______________________________________________________</p>
+  </div>
+  <div class="question">
+    <p><strong>4. Open an online page on a phone away from Wi-Fi.</strong></p>
+    <p>My choice: __________________________________________________</p>
+    <p>Why? _______________________________________________________</p>
+  </div>
+  <p class="tiny">Teacher: collect first answers before revealing the answer guide.
+  Record reading support separately from help choosing an answer.</p>
+
+  <div class="assessment">
+    <h1>Week 2 — My Learning Check</h1>
+    <p>Student ID: ____________________ &nbsp; Date: ____________________</p>
+    <p>You may answer aloud or point while your teacher records your explanation.</p>
+    <div class="question">
+      <p><strong>1. Are Wi-Fi and the internet the same?</strong></p>
+      <div class="paperline"></div><div class="paperline"></div>
+    </div>
+    <div class="question">
+      <p><strong>2. When would you use Bluetooth?</strong></p>
+      <div class="paperline"></div><div class="paperline"></div>
+    </div>
+    <div class="question">
+      <p><strong>3. Name one activity that works offline.</strong></p>
+      <div class="paperline"></div><div class="paperline"></div>
+    </div>
+    <h2>Teacher observation record</h2>
+    <table>
+      <thead><tr><th>Learning observed</th><th>Independent / With support / Pending</th></tr></thead>
+      <tbody>
+        <tr><td>Distinguishes Bluetooth, Wi-Fi and the internet.</td><td></td></tr>
+        <tr><td>Chooses a suitable connection for three familiar situations.</td><td></td></tr>
+        <tr><td>Names an activity that works offline.</td><td></td></tr>
+      </tbody>
+    </table>
+    <p>Evidence / help given: __________________________________________</p>
+    <p>Checks still needed / follow-up date: ______________________________</p>
+    <p class="tiny">Keep each child’s cards. Group participation does not establish
+    individual understanding. This is a lesson check, not a directly comparable baseline or endline score.</p>
+  </div>
+</section>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+const C={
+  purple:"#7045c7",pale:"#eee4ff",yellow:"#ffdf72",
+  blue:"#bce8f5",green:"#bfe7cb",ink:"#34415d"
+};
+
+function svg(type){
+  const name=String(type).replace(/[^a-zA-Z ]/g,"");
+  const head=`<svg viewBox="0 0 240 170" xmlns="http://www.w3.org/2000/svg"
+    role="img" aria-label="${name} illustration">
+    <g stroke="${C.ink}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">`;
+  let s="";
+  if(type==="phone"){
+    s=`<rect x="75" y="6" width="90" height="157" rx="18" fill="${C.pale}"/>
+      <rect x="84" y="25" width="72" height="112" rx="7" fill="white"/>
+      <path d="M106 16h28"/><circle cx="120" cy="150" r="4" fill="${C.ink}"/>
+      <path d="M100 62q20-20 40 0m-32 12q12-12 24 0" fill="none" stroke="${C.purple}"/>
+      <circle cx="120" cy="86" r="4" fill="${C.purple}" stroke="none"/>
+      <path d="M101 109h38" stroke="${C.yellow}" stroke-width="8"/>`;
+  }else if(type==="speaker"){
+    s=`<rect x="62" y="12" width="116" height="146" rx="20" fill="${C.pale}"/>
+      <circle cx="120" cy="104" r="33" fill="white"/>
+      <circle cx="120" cy="104" r="15" fill="${C.blue}"/>
+      <circle cx="120" cy="44" r="11" fill="${C.yellow}"/>
+      <path d="M187 65q18 20 0 40m14-53q29 33 0 66" stroke="${C.purple}" fill="none"/>`;
+  }else if(type==="router"){
+    s=`<path d="M67 102 49 29m124 73 18-73" fill="none" stroke-width="7"/>
+      <rect x="30" y="96" width="180" height="54" rx="14" fill="${C.pale}"/>
+      <circle cx="58" cy="123" r="5" fill="${C.green}"/>
+      <circle cx="78" cy="123" r="5" fill="${C.yellow}"/>
+      <path d="M146 122h40"/>
+      <path d="M86 52q34-29 68 0m-55 15q21-18 42 0" fill="none" stroke="${C.purple}"/>
+      <circle cx="120" cy="82" r="4" fill="${C.purple}" stroke="none"/>`;
+  }else if(type==="bluetooth"){
+    s=`<circle cx="120" cy="85" r="69" fill="${C.blue}" stroke="#6ea2d0"/>
+      <path d="m120 29 35 30-70 52m35-82v112l35-30-70-52"
+      fill="none" stroke="${C.purple}" stroke-width="8"/>`;
+  }else if(type==="wifi"){
+    s=`<path d="M29 61q91-80 182 0" fill="none" stroke="${C.purple}" stroke-width="14"/>
+      <path d="M59 90q61-54 122 0" fill="none" stroke="#8f69d0" stroke-width="14"/>
+      <path d="M89 119q31-28 62 0" fill="none" stroke="#b193e0" stroke-width="14"/>
+      <circle cx="120" cy="145" r="10" fill="${C.yellow}"/>`;
+  }else if(type==="internet"){
+    s=`<circle cx="120" cy="83" r="66" fill="${C.blue}"/>
+      <ellipse cx="120" cy="83" rx="29" ry="66" fill="none"/>
+      <path d="M54 83h132M65 48h110M65 118h110" fill="none"/>
+      <circle cx="58" cy="50" r="10" fill="${C.yellow}"/>
+      <circle cx="176" cy="119" r="10" fill="${C.green}"/>
+      <circle cx="119" cy="17" r="9" fill="${C.pale}"/>`;
+  }else if(type==="cable"){
+    s=`<path d="M46 56v46q0 41 49 41h42q47 0 47-41V63"
+      fill="none" stroke="${C.purple}" stroke-width="10"/>
+      <rect x="24" y="17" width="44" height="46" rx="8" fill="${C.blue}"/>
+      <rect x="162" y="20" width="44" height="46" rx="8" fill="${C.green}"/>
+      <path d="M34 18V8m12 10V8m12 10V8m114 12V10m12 10V10m12 10V10"
+      stroke="${C.yellow}" stroke-width="6"/>`;
+  }else if(type==="printer"){
+    s=`<rect x="61" y="9" width="118" height="59" rx="6" fill="white"/>
+      <rect x="27" y="57" width="186" height="84" rx="17" fill="${C.pale}"/>
+      <circle cx="185" cy="78" r="5" fill="${C.green}"/>
+      <rect x="64" y="104" width="112" height="57" rx="5" fill="white"/>
+      <path d="M83 123h74m-74 17h49"/>`;
+  }else if(type==="photo"){
+    s=`<rect x="27" y="20" width="186" height="132" rx="15" fill="white"/>
+      <rect x="39" y="32" width="162" height="108" rx="8" fill="${C.blue}"/>
+      <circle cx="160" cy="60" r="15" fill="${C.yellow}"/>
+      <path d="m40 133 50-57 37 38 25-23 48 42" fill="${C.green}"/>`;
+  }else if(type==="website"){
+    s=`<rect x="17" y="16" width="206" height="139" rx="14" fill="white"/>
+      <path d="M17 47h206"/><circle cx="34" cy="32" r="4" fill="${C.yellow}"/>
+      <circle cx="49" cy="32" r="4" fill="${C.green}"/>
+      <rect x="36" y="65" width="58" height="65" rx="6" fill="${C.blue}"/>
+      <path d="M112 72h85m-85 21h85m-85 21h55" stroke="${C.purple}"/>`;
+  }else if(type==="tower"){
+    s=`<path d="m120 53-43 105m43-105 43 105m-70-40h54m-64 26h74"
+      fill="none" stroke="${C.purple}" stroke-width="6"/>
+      <circle cx="120" cy="42" r="9" fill="${C.yellow}"/>
+      <path d="M94 20q-24 22 0 44m52-44q24 22 0 44
+      M78 8q-38 34 0 68m84-68q38 34 0 68" fill="none" stroke="#9e84ce"/>`;
+  }else if(type==="detective"){
+    s=`<circle cx="98" cy="68" r="46" fill="${C.blue}"/>
+      <path d="m133 103 51 51" stroke="${C.purple}" stroke-width="18"/>
+      <circle cx="98" cy="68" r="31" fill="white" stroke="#7fbed1"/>
+      <path d="M80 64h36m-36 15h24" stroke="${C.purple}"/>
+      <path d="m185 29 5 11 12 2-9 8 2 12-10-6-11 6 2-12-9-8 12-2z"
+      fill="${C.yellow}" stroke-width="2"/>`;
+  }else{
+    s=`<rect x="23" y="18" width="194" height="115" rx="14" fill="${C.blue}"/>
+      <rect x="35" y="30" width="170" height="89" rx="7" fill="white"/>
+      <path d="M120 133v22m-38 0h76"/>
+      <path d="M85 61q35-29 70 0m-57 17q22-18 44 0" stroke="${C.purple}" fill="none"/>
+      <circle cx="120" cy="95" r="5" fill="${C.yellow}"/>`;
+  }
+  return head+s+"</g></svg>";
+}
+
+const art=t=>`<div class="picture">${svg(t)}</div>`;
+const bubble=t=>`<div class="bubble">${t}</div>`;
+const step=(n,t)=>`<div class="step"><span class="num">${n}</span><span>${t}</span></div>`;
+const card=(type,title,text,color="")=>
+  `<div class="card center ${color}">${art(type)}<h3>${title}</h3><p>${text}</p></div>`;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+const journey=[
+  ["🔎","Meet the Digital World","I can name five computer parts, explain CPU, RAM and storage, and identify input and output."],
+  ["📶","How Devices Connect","I can tell Bluetooth, Wi-Fi and the internet apart, and choose a connection for three everyday jobs."],
+  ["🖱️","Meet Windows and Applications","I can use the desktop, mouse and keyboard, open and switch apps, close them and shut down safely with less help."],
+  ["📁","The Missing File Mystery","I can create a useful folder name, save a file, rename it and find it again."],
+  ["📝","Write and Save a Digital Document","I can make a short, easy-to-read document with a heading and body, then save and reopen it."],
+  ["📊","Numbers into Insights","I can enter a small set of data, calculate a total with help, and explain a simple chart."],
+  ["🎤","Our School in Three Slides","I can help make three clear slides and explain one choice of words or pictures."],
+  ["✉️","Communicate with Purpose","I can write a clear, respectful email with a useful subject, explain how to attach a file, and name one respectful online meeting habit."],
+  ["🔍","Search smarter and verify","I can choose useful search words, compare two sources, explain which is better supported, and remember that AI can be wrong."],
+  ["🛡️","Cyber Safety Detectives","I can choose a safe action in at least four of five online situations and explain one choice."],
+  ["🤝","Digital Footprints and Digital Citizenship","I can choose a responsible action in at least four of five situations, explain one choice, and think about how online actions affect others."],
+  ["🌟","Digital Confidence Challenge","I can show six skills on my own: use and save files, edit a document, read a chart, write an email subject, compare sources and respond to an online risk."]
+];
+
+const situations=[
+  "Play saved audio through a nearby Bluetooth speaker.",
+  "Open an online learning website on a school computer.",
+  "Open a photo already saved on a phone.",
+  "Open an online page on a phone away from Wi-Fi."
+];
+const situationTypes=["speaker","website","photo","tower"];
+const expected=[
+  "Bluetooth. Internet is not needed for this saved audio.",
+  "Internet access through school Wi-Fi or a wired connection.",
+  "Offline. No internet connection is needed.",
+  "Mobile data can provide internet access."
+];
+const finalQuestions=[
+  "Are Wi-Fi and the internet the same?",
+  "When would you use Bluetooth?",
+  "Name one activity that works offline."
+];
+const sortItems=[
+  ["cable","Computer connected to a router by a network cable.","wired"],
+  ["bluetooth","Phone sending saved audio to a Bluetooth speaker.","wireless"],
+  ["wifi","Computer connecting to a network using Wi-Fi.","wireless"],
+  ["printer","Computer connected to a printer by a cable.","wired"]
+];
+const problemAnswers=[
+  "Check power, Bluetooth, the selected device and distance. Ask the teacher to help check the connection.",
+  "Tell the teacher; internet access may be unavailable. Wi-Fi can remain connected to the nearby network. The website or device may also have another problem."
+];
+const state={
+  index:0,sortIndex:0,sortFeedback:"",
+  bluetoothPlayed:false,relay:0,relayBlocked:false,
+  choices:Array(4).fill(""),reasons:Array(4).fill(""),
+  responses:Array(3).fill(""),learnerId:"",evidenceNote:"",
+  observations:Array(3).fill("Pending"),problemFeedback:["",""]
+};
+
+const slides=[
+{
+  stage:"Welcome, explorers!",time:"0–5 min · Connect to the previous lesson",
+  title:"How Devices Connect",
+  html:()=>`<div class="hero"><div>
+    <span class="pill">Week 2 · Digital Literacy</span>
+    <h1>How Devices<br>Connect</h1>
+    <p>Different connections.<br>Different jobs.</p>
+    ${bubble("📶 Today’s activity:<br><strong>Choose the Connection</strong>")}
+    </div>${art("router")}</div>`,
+  notes:`<p>Source: supplied Digital Literacy Teachers Guide, Week 2, pages 8–10. Duration: 60 minutes.</p>
+    <p>Outcome: distinguish Bluetooth, Wi-Fi and the internet, and identify a suitable connection for three familiar situations.</p>
+    <p>Welcome, journey, recall and mission share five minutes. Slides divide instructions; they do not add teaching time.</p>
+    <p>Prepare the real demonstrations before class. Use pictures and saved materials if equipment or internet is unavailable.</p>`
+},
+{
+  stage:"Our 12-week adventure",time:"0–5 min · A quick look at the journey",
+  title:"Our next step: making connections",
+  html:()=>`<p class="sub">Last week: computer parts. This week: how devices communicate.</p>
+    <div class="mapgrid">${journey.map((w,i)=>`
+      <button class="mapnode ${i===1?"current":""}" data-week="${i}">
+        <span class="week">WEEK ${i+1}<span class="emoji">${w[0]}</span></span>
+        <strong>${w[1]}</strong>
+        ${i===1?'<span class="tiny">📍 We are here</span>':""}
+      </button>`).join("")}</div>
+    <div class="tip">One useful step at a time. Opening a week does not mark it as learned.</div>`,
+  notes:`<p>Keep this overview brief. Point to Weeks 1 and 2. Other cards are previews only.</p>
+    <p>Navigating the presentation does not establish mastery.</p>`
+},
+{
+  stage:"Connect to last week",time:"0–5 min · Connect to the previous lesson",
+  title:"How could the sound travel?",
+  html:()=>`<p>Last week, we explored computer parts.</p><div class="grid">
+    ${card("phone","A phone","The audio is saved here.","peach")}
+    ${card("speaker","A wireless speaker","We want the sound to play here.","blue")}
+    </div>${bubble("How could sound travel from this phone to that speaker without a wire?")}
+    <p class="sub">Think first. Share a short idea.</p>`,
+  notes:`<p>Ask: “Last week, we explored computer parts. What happens when we want one device to communicate with another?”</p>
+    <p>Show a phone and wireless speaker, or their pictures. Listen to a few ideas.</p>
+    <p>Transition: “Let us first compare connections we can see with connections we cannot see.”</p>`
+},
+{
+  stage:"Your Week 2 mission",time:"0–5 min · Connect to the previous lesson",
+  title:"What will you be able to do?",
+  html:()=>`<div class="steps">
+    ${step("1","Tell Bluetooth, Wi-Fi and the internet apart.")}
+    ${step("2","Choose a suitable connection for three familiar situations.")}
+    ${step("3","Explain when an activity works offline.")}
+    </div><div class="tip">👀 Look at the job. 🗣️ Explain your choice. 📶 Choose what fits.</div>`,
+  notes:`<p>The guide’s outcome is to distinguish Bluetooth, Wi-Fi and the internet and choose a connection for three familiar situations.</p>
+    <p>The four later cards are the guide’s examples. Do not invent a percentage pass mark. Record individual understanding and support.</p>`
+},
+{
+  stage:"Discovery stop 1 · Wired and wireless",time:"5–15 min · Discover connections",
+  title:"Can you see a connecting cable?",
+  html:()=>`<div class="grid">
+    ${card("cable","Wired","Information travels through a cable connecting devices.","blue")}
+    ${card("wifi","Wireless","Information travels using signals without a connecting cable.")}
+    </div>${bubble("Point to the cable. Then point to the wireless signals.")}
+    <div class="tip">Bluetooth and Wi-Fi use wireless signals.</div>`,
+  notes:`<p>Show a network cable and a picture of a wireless connection.</p>
+    <p>A computer can connect to a network using a cable.</p>
+    <p>A wireless device may still have a power cable. Here we mean the connection carrying information.</p>`
+},
+{
+  stage:"Compare familiar connections",time:"5–15 min · Discover connections",
+  title:"Different ways to send information",
+  html:()=>`<div class="grid three">
+    ${card("cable","Cable","Computer → printer<br>A cable carries information.","peach")}
+    ${card("bluetooth","Bluetooth","Phone → nearby speaker<br>Wireless connection.","blue")}
+    ${card("wifi","Wi-Fi","Computer → nearby network<br>Wireless connection.","green")}
+    </div><div class="tip">Internet access is needed to reach online information. A local connection alone is not the internet.</div>`,
+  notes:`<p>These examples follow the guide’s diagram. This printer example uses a cable; some printers also support wireless connections.</p>
+    <p>Introduce the names now. Explore Bluetooth and Wi-Fi in the following stages.</p>`
+},
+{
+  stage:"Try the connection sort",time:"5–15 min · Discover connections",
+  title:"Wired or wireless?",
+  html:()=>`<p>Look at each example. How does its information travel?</p><div id="sortBox"></div>`,
+  notes:`<p>Sort a few pictures into wired and wireless. This is guided practice, not individual assessment.</p>
+    <p>Invite spoken answers before tapping. Revisit the cable or wireless signal if needed.</p>
+    <p>Transition: “Wireless connections have different jobs. Let us investigate Bluetooth first.”</p>`
+},
+{
+  stage:"Discovery stop 2 · Bluetooth",time:"15–25 min · Demonstrate Bluetooth",
+  title:"Bluetooth connects nearby devices",
+  html:()=>`<div class="hero">${art("bluetooth")}<div>
+    <span class="pill">Nearby · Wireless</span><h2>A phone and<br>a speaker</h2>
+    <p>Bluetooth connects nearby devices wirelessly.</p>
+    <div class="tip">Saved audio can travel from the phone to the speaker without the internet.</div>
+    </div></div>`,
+  notes:`<p>Use the prepared phone, paired speaker and saved audio file.</p>
+    <p>Switch off the demonstration phone’s Wi-Fi and mobile data, leaving Bluetooth on. Play the saved audio.</p>
+    <p>The teacher manages approved-device settings. Children do not change the school network or use personal devices.</p>`
+},
+{
+  stage:"Watch the teacher’s demonstration",time:"15–25 min · Demonstrate Bluetooth",
+  title:"No internet. Can the speaker play?",
+  html:()=>`<div class="statusrow">
+    <span class="status off">Wi-Fi OFF</span>
+    <span class="status off">Mobile data OFF</span>
+    <span class="status on">Bluetooth ON</span></div>
+    <div class="grid">
+    ${card("phone","Saved audio","The file is already on the phone.","peach")}
+    ${card("speaker","Nearby speaker","Connected by Bluetooth.","blue")}
+    </div><div class="optionrow">
+      <button id="playBluetooth" class="primary">▶ Show saved-audio journey</button>
+      <button id="resetBluetooth">Reset illustration</button>
+    </div><div class="feedback" role="status">${state.bluetoothPlayed?
+      "♪ Saved audio travels from the phone to the nearby speaker using Bluetooth. This activity does not need the internet.":""}</div>
+    <p class="tiny">Illustration only: no audio playback, device pairing or actual setting changes.</p>`,
+  notes:`<p>Do the real demonstration before or alongside the illustration.</p>
+    <p>Ask: “The phone has no internet connection. Why can the speaker still play the sound?”</p>
+    <p>Explain that Bluetooth carries the already-saved audio to the speaker without internet access.</p>
+    <p>If equipment is unavailable, use pictures. Do not claim a live connection was observed.</p>`
+},
+{
+  stage:"Explain what happened",time:"15–25 min · Demonstrate Bluetooth",
+  title:"Which devices are connected?",
+  html:()=>`<div class="grid">
+    ${card("phone","Phone","Sends the saved audio.","peach")}
+    ${card("speaker","Speaker","Receives the audio and plays sound.","blue")}
+    </div>${bubble("What might happen if we move too far apart?")}
+    <div class="tip">Distance and obstacles can weaken wireless signals.</div>`,
+  notes:`<p>Ask: “Which devices are connected? What might happen if we move too far apart?”</p>
+    <p>Do not teach a fixed range; real performance varies. Only demonstrate movement if safe.</p>
+    <p>Transition: “Bluetooth connects these nearby devices. How does a computer reach information on a website?”</p>`
+},
+{
+  stage:"Discovery stop 3 · Wi-Fi",time:"25–40 min · Wi-Fi, router and internet",
+  title:"Wi-Fi connects to a nearby network",
+  html:()=>`<div class="grid">
+    ${card("computer","Our computer","Uses Wi-Fi to connect wirelessly.","blue")}
+    ${card("router","School network","The school Wi-Fi router usually helps devices reach the internet.")}
+    </div>${bubble("Wi-Fi connects a device wirelessly to a nearby network.")}
+    <p class="tiny">Wi-Fi and the internet are different.</p>`,
+  notes:`<p>Show the school router or its picture.</p>
+    <p>Some schools use separate access points and routers. The illustration is a simple model, not necessarily the school’s exact layout.</p>`
+},
+{
+  stage:"Meet the router",time:"25–40 min · Wi-Fi, router and internet",
+  title:"The router helps direct information",
+  html:()=>`<div class="hero">${art("router")}<div>
+    <span class="pill">Router</span><h2>Helping information<br>find its route</h2>
+    <p>A router helps direct information between networks.</p>
+    <div class="tip">Our school’s Wi-Fi router usually helps devices reach the internet.</div>
+    </div></div>`,
+  notes:`<p>The router is equipment, not another name for Wi-Fi or the internet.</p>
+    <p>Children observe. They do not need to touch cables, enter settings or handle passwords.</p>`
+},
+{
+  stage:"Meet the internet",time:"25–40 min · Wi-Fi, router and internet",
+  title:"A worldwide network of networks",
+  html:()=>`<div class="hero"><div>
+    <span class="pill">Internet</span><h2>Reaching online<br>information</h2>
+    <p>The internet connects networks around the world.</p>
+    <div class="tip">It lets us reach online information and services, such as an online learning website.</div>
+    </div>${art("internet")}</div>`,
+  notes:`<p>Demonstrate an approved school device connecting to approved Wi-Fi and opening an approved webpage, if available.</p>
+    <p>Keep sign-in teacher-managed. No personal accounts, real passwords or child web searches are needed.</p>`
+},
+{
+  stage:"Keep the ideas separate",time:"25–40 min · Wi-Fi, router and internet",
+  title:"Wi-Fi is not the same as internet access",
+  html:()=>`<div class="grid">
+    ${card("wifi","Wi-Fi","A wireless connection to a nearby network.")}
+    ${card("internet","Internet","The worldwide network used to reach online information.","blue")}
+    </div>${bubble("Can Wi-Fi be connected while an online page will not open?")}
+    <div class="tip">Yes. A device can be connected to Wi-Fi even when internet access is unavailable.</div>`,
+  notes:`<p>Use the next relay to explore this distinction. Do not disconnect the school’s actual network.</p>
+    <p>A failed website does not always mean the internet is unavailable; there may be another device or website problem. Tell the teacher.</p>`
+},
+{
+  stage:"Act it out · Human network relay",time:"25–40 min · Wi-Fi, router and internet",
+  title:"Can our request reach the learning page?",
+  html:()=>`<p>Three children: phone, router and internet route to an online service.</p>
+    <div id="relayArea"></div><div class="optionrow">
+      <button id="relayNext" class="primary">Pass the next message →</button>
+      <button id="relayAgain">Start request again</button>
+      <button id="relayMode">${state.relayBlocked?"Try the complete route":"Repeat: stop after the router"}</button>
+    </div><div id="relayFeedback" class="feedback" role="status"></div>
+    <p class="tiny">A simplified paper-message model, not the school’s actual network.</p>`,
+  notes:`<p>Assign three children: phone, router and internet route to an online service.</p>
+    <p>Pass a paper request through the router to the service. Return a “Learning page” card.</p>
+    <p>Repeat, stopping after the router. Ask: “The phone still reaches the router. Can it receive the online page?”</p>
+    <p>This simplifies the journey. Do not disconnect the real school network.</p>`
+},
+{
+  stage:"Another way to reach the internet",time:"25–40 min · Wi-Fi, router and internet",
+  title:"What if a phone is away from Wi-Fi?",
+  html:()=>`<div class="grid">
+    ${card("phone","A phone away from Wi-Fi","We want to open an online page.","peach")}
+    ${card("tower","Mobile data","Can provide internet access through a mobile operator’s network.","green")}
+    </div><div class="tip">Availability depends on service, coverage and the device’s plan.</div>`,
+  notes:`<p>Explain mobile data using the guide’s wording.</p>
+    <p>Children do not need to own a phone, buy data, change plans or enable mobile data.</p>
+    <p>Stay focused on selecting a suitable connection, not network generations or prices.</p>`
+},
+{
+  stage:"Before we choose",time:"25–40 min · Wi-Fi, router and internet",
+  title:"Some jobs work offline",
+  html:()=>`<div class="grid">
+    ${card("photo","Open a saved photo","The photo is already on the device.","green")}
+    ${card("speaker","Play saved audio nearby","Bluetooth can carry it to the speaker.","blue")}
+    </div>${bubble("Offline means the activity does not need an internet connection.")}
+    <div class="tip">A local wireless connection can still be used for an offline activity.</div>`,
+  notes:`<p>A locally saved photo works offline; a cloud-only photo may need internet access.</p>
+    <p>Saved audio over Bluetooth shows that an offline activity may still use wireless signals.</p>
+    <p>Transition: “We have explored the connections. Now let us choose which one fits each situation.”</p>`
+},
+{
+  stage:"Choose the connection",time:"40–55 min · Discuss, then answer individually",
+  title:"Start with the job",
+  html:()=>`<div class="steps">
+    ${step("1","Read the situation or listen as it is read aloud.")}
+    ${step("2","Discuss a suitable connection with your partner.")}
+    ${step("3","Record your own answer on your connection-choice cards.")}
+    </div><div class="tip">Is the information already saved? Are we connecting nearby devices? Do we need an online service?</div>`,
+  notes:`<p>Pairs discuss, then each child records their own answers.</p>
+    <p>Give each learner the printable sheet. Show one situation at a time.</p>
+    <p>Collect first answers before revealing the teacher guide. Use individual paper cards when the screen is shared.</p>`
+},
+...situations.map((q,i)=>({
+  stage:`My connection-choice card · ${i+1} of 4`,
+  time:"40–55 min · Choose the connection",title:q,
+  html:()=>`<div class="hero"><div>
+    <span class="pill">Think · Discuss · Record your own answer</span>
+    <p>Which connection is suitable? Does this job need the internet?</p>
+    <label class="tiny" for="choice${i}">My choice — optional on this device</label>
+    <textarea id="choice${i}" data-choice-response="${i}" placeholder="My choice…">${esc(state.choices[i])}</textarea>
+    <label class="tiny" for="reason${i}">My reason</label>
+    <textarea id="reason${i}" data-reason-response="${i}" placeholder="I chose this because…">${esc(state.reasons[i])}</textarea>
+    </div>${art(situationTypes[i])}</div>
+    <p class="tiny">No answer is shown here. Use your individual paper card if this screen is shared.</p>`,
+  notes:`<p>Guide situation: ${q}</p><p>Expected meaning: ${expected[i]}</p>
+    <p>Accept equivalent everyday wording. Record the child’s choice, explanation and help given.</p>
+    <p>Reading support is different from help choosing an answer. Typed responses stay in this session only; export if needed.</p>`
+})),
+{
+  stage:"When a connection does not work",time:"40–55 min · Discuss common problems",
+  title:"What could we check?",
+  html:()=>`<div class="grid">
+    <div class="card peach">${art("speaker")}
+      <h3>The speaker will not connect</h3><p>What should we check first?</p>
+      <button data-problem="0">Reveal checks after discussion</button>
+      <div class="reveal" role="status">${esc(state.problemFeedback[0])}</div>
+    </div>
+    <div class="card blue">${art("wifi")}
+      <h3>Wi-Fi connects, but the website will not open</h3><p>What should we do?</p>
+      <button data-problem="1">Reveal next step after discussion</button>
+      <div class="reveal" role="status">${esc(state.problemFeedback[1])}</div>
+    </div></div>`,
+  notes:`<p>Discuss both guide problems: speaker checks and Wi-Fi with a failed website.</p>
+    <p>The teacher handles real settings and network checks. Do not ask children to reset routers or disconnect cables.</p>
+    <p>Transition: “Choosing a connection depends on what we want the device to do.”</p>`
+},
+...finalQuestions.map((q,i)=>({
+  stage:`My learning check · Question ${i+1} of 3`,
+  time:"55–60 min · Check learning and close",title:q,
+  html:()=>`<div class="hero"><div>
+    <span class="pill">🗣️ Say it, point or write</span>
+    <p>Think first. Give your own answer.</p>
+    <label class="tiny" for="response${i}">Optional written response on this device</label>
+    <textarea id="response${i}" data-final-response="${i}" placeholder="My answer…">${esc(state.responses[i])}</textarea>
+    <p class="tiny">Your teacher may record a spoken answer instead. No answer is shown here.</p>
+    </div>${art(["wifi","bluetooth","photo"][i])}</div>`,
+  notes:[
+    `<p>Ask exactly: “Are Wi-Fi and the internet the same?” Expected meaning: no. Wi-Fi connects to a nearby network; the internet connects networks worldwide.</p>`,
+    `<p>Ask exactly: “When would you use Bluetooth?” Accept a suitable nearby-device example, such as sending saved phone audio to a nearby speaker.</p>`,
+    `<p>Ask exactly: “Name one activity that works offline.” Accept a suitable already-saved photo or audio example, or another correct offline activity.</p>`
+  ][i]+`<p>Record individual understanding and support. Keep the cards. Arrange follow-up for unheard responses. These questions share the final five minutes.</p>`
+})),
+{
+  stage:"Week 2 wrap-up",time:"55–60 min · Close the lesson",
+  title:"Choose the connection for the job",
+  html:()=>`<div class="hero"><div>
+    <span class="pill">🌱 Learning grows with practice</span>
+    <h2>Nearby devices?<br>A network?<br>An online service?</h2>
+    <p>Tell a partner one connection and when you would use it.</p>
+    </div>${art("detective")}</div>
+    <div class="tip">Next week: <strong>Meet Windows and Applications</strong> 🖱️<br>
+    We will give the computer instructions and use applications.</div>`,
+  notes:`<p>Celebrate progress without assuming mastery for every learner.</p>
+    <p>Final check: distinguish Bluetooth, Wi-Fi and the internet and choose a suitable connection for three familiar situations.</p>
+    <p>Keep individual cards and record help. The guide does not add a Week 2 homework task.</p>`
+},
+{
+  teacher:true,stage:"Teacher kit · Before class",
+  time:"Teacher only · Outside the timed lesson",title:"Prepare the connections",
+  html:()=>`<div class="grid">
+    <div class="card peach"><h3>🧰 Have ready</h3><ul>
+      <li>A computer or smartphone.</li><li>Approved school Wi-Fi.</li>
+      <li>A Bluetooth speaker, if available.</li><li>A router or its picture.</li>
+      <li>A network cable or its picture.</li><li>Individual connection-choice cards.</li>
+    </ul></div>
+    <div class="card blue"><h3>👩‍🏫 Test before class</h3><ul>
+      <li>Pair the demonstration speaker.</li><li>Keep a saved audio file ready.</li>
+      <li>Check an approved learning webpage.</li><li>Prepare paper relay cards.</li>
+      <li>Use pictures if equipment or internet is unavailable.</li>
+    </ul></div></div>
+    <div class="tip">Use approved school devices. No personal accounts, passwords or purchases are needed.</div>`,
+  notes:`<p>Read Week 2, pages 8–10. Prepare phone, router, internet-route, request and learning-page cards.</p>
+    <p>The drawings work offline. This file does not play audio or change connections.</p>
+    <p>Slides and notes automatically scale to fit without scrolling. Small screens make text smaller; landscape or a larger screen is recommended.</p>
+    <p>Fullscreen, printing and downloads may be restricted by the viewer. Open the saved HTML in a browser if needed.</p>`
+},
+{
+  teacher:true,stage:"Teacher kit · Timing",time:"Teacher only",
+  title:"Keep the guide’s 60-minute flow",
+  html:()=>`<table><thead><tr><th>Classroom stage</th><th>Minutes</th></tr></thead><tbody>
+    <tr><td>Connect to the previous lesson</td><td>5</td></tr>
+    <tr><td>Discover wired and wireless connections</td><td>10</td></tr>
+    <tr><td>Demonstrate Bluetooth</td><td>10</td></tr>
+    <tr><td>Explore Wi-Fi, the router and the internet</td><td>15</td></tr>
+    <tr><td>Choose the connection</td><td>15</td></tr>
+    <tr><td>Check learning and close</td><td>5</td></tr>
+    </tbody></table>
+    <div class="tip">The screens divide explanations into small steps. They do not add time or extra required activities.</div>`,
+  notes:`<p>Focus on real demonstrations, discussion, role play and individual responses rather than reading every sentence.</p>
+    <p>The teacher appendix is reviewed outside lesson time.</p>`
+},
+{
+  teacher:true,stage:"Teacher kit · Answers and evidence",time:"Teacher only",
+  title:"What understanding should sound like",
+  html:()=>`<table><thead><tr><th>Situation</th><th>Expected meaning</th></tr></thead>
+    <tbody>${situations.map((q,i)=>`<tr><td>${q}</td><td>${expected[i]}</td></tr>`).join("")}</tbody></table>
+    <div class="tip"><strong>Key distinction:</strong> Bluetooth connects nearby devices; Wi-Fi connects to a nearby network; the internet connects networks worldwide.</div>
+    <p class="tiny">Keep each child’s own answers. Shared-screen responses are not individual evidence for everyone.</p>`,
+  notes:`<p>Accept suitable alternatives with a correct explanation of context.</p>
+    <p>For an online website, “Wi-Fi” alone may need a follow-up to check understanding that internet access is also needed.</p>
+    <p>For the saved photo, check that the learner means locally saved, not cloud-only.</p>`
+},
+{
+  teacher:true,stage:"Teacher kit · Individual observation",time:"Teacher only",
+  title:"Record support honestly",
+  html:()=>`<p class="tiny">Optional record for one learner. Export before closing or refreshing. No information is sent to a server.</p>
+    <label class="tiny" for="learnerId">Learner ID — not a full name</label>
+    <input type="text" id="learnerId" value="${esc(state.learnerId)}" placeholder="For example: G1-01">
+    <div class="grid three">${[
+      "Distinguishes Bluetooth, Wi-Fi and the internet.",
+      "Chooses a suitable connection for three familiar situations.",
+      "Names an activity that works offline."
+    ].map((t,i)=>`<div class="card checkcard">
+      <label for="observation${i}">${t}</label>
+      <select id="observation${i}" data-observation="${i}">
+      ${["Pending","Independent","With support"].map(v=>
+        `<option ${state.observations[i]===v?"selected":""}>${v}</option>`).join("")}
+      </select></div>`).join("")}</div>
+    <label class="tiny" for="evidenceNote">Evidence, help given and follow-up</label>
+    <textarea id="evidenceNote" placeholder="Record observed answers and support.">${esc(state.evidenceNote)}</textarea>
+    <div class="optionrow"><button id="exportRecord" class="primary">Export current responses and observation</button></div>
+    <p class="tiny">Export before entering another learner’s responses. Teacher guides are not password-protected.</p>`,
+  notes:`<p>This is a convenience record, not automatic grading. The teacher decides what was observed.</p>
+    <p>Keep paper cards. A correct answer on a shared screen does not prove individual independence.</p>
+    <p>Mark unobserved checks Pending and arrange follow-up.</p>`
+}
+];
+
+const teacherStart=slides.findIndex(s=>s.teacher);
+let toastTimer=null;
+let lastOverlayFocus=null;
+let overlayKind=null;
+let fallbackPresentation=false;
+let fullscreenBusy=false;
+let fitFrame=null;
+
+/* Fit the entire slide and notes panel into their available areas. */
+function fitElement(element,viewport,margin=12){
+  const width=element.offsetWidth;
+  const height=element.offsetHeight;
+  if(!width||!height)return;
+  const availableWidth=Math.max(1,viewport.clientWidth-margin*2);
+  const availableHeight=Math.max(1,viewport.clientHeight-margin*2);
+  const scale=Math.min(availableWidth/width,availableHeight/height,1.5);
+  element.style.transform=
+    `translate(${-width*scale/2}px,${-height*scale/2}px) scale(${scale})`;
+  element.style.visibility="visible";
+}
+function fitAll(){
+  fitElement($("board"),$("viewport"),10);
+  if(!$("overlay").hidden){
+    fitElement($("overlayPanel"),$("overlayViewport"),5);
+  }
+}
+function scheduleFit(){
+  if(fitFrame)cancelAnimationFrame(fitFrame);
+  fitFrame=requestAnimationFrame(()=>{
+    fitFrame=null;
+    fitAll();
+  });
+}
+function autoGrow(element){
+  element.style.height="86px";
+  element.style.height=Math.max(86,element.scrollHeight+4)+"px";
+}
+window.addEventListener("resize",scheduleFit);
+if(window.visualViewport){
+  window.visualViewport.addEventListener("resize",scheduleFit);
+}
+if("ResizeObserver" in window){
+  const observer=new ResizeObserver(scheduleFit);
+  observer.observe($("viewport"));
+  observer.observe($("board"));
+  observer.observe($("overlayPanel"));
+}
+if(document.fonts&&document.fonts.ready){
+  document.fonts.ready.then(scheduleFit);
+}
+
+function fullscreenElement(){
+  return document.fullscreenElement||document.webkitFullscreenElement||null;
+}
+function updateFullscreenButton(){
+  const active=Boolean(fullscreenElement())||fallbackPresentation;
+  $("fullscreenButton").textContent=active?"⛶ Exit full screen":"⛶ Full screen";
+  $("fullscreenButton").setAttribute("aria-pressed",String(active));
+  $("fullscreenButton").title=active?"Exit full screen":"Enter full screen";
+  scheduleFit();
+}
+async function toggleFullscreen(){
+  if(fullscreenBusy)return;
+  fullscreenBusy=true;
+  try{
+    if(fullscreenElement()){
+      if(document.exitFullscreen)await document.exitFullscreen();
+      else if(document.webkitExitFullscreen)await document.webkitExitFullscreen();
+      fallbackPresentation=false;
+    }else if(fallbackPresentation){
+      fallbackPresentation=false;
+    }else{
+      try{
+        const root=document.documentElement;
+        if(root.requestFullscreen)await root.requestFullscreen();
+        else if(root.webkitRequestFullscreen)await root.webkitRequestFullscreen();
+        else throw new Error("Fullscreen unavailable");
+      }catch(error){
+        fallbackPresentation=true;
+        toast("Native fullscreen is blocked here. Slides still fit the viewer without scrolling. Open the saved HTML in a browser for true fullscreen.");
+      }
+    }
+  }catch(error){
+    toast("Could not change fullscreen. Try your browser’s fullscreen control.");
+  }finally{
+    fullscreenBusy=false;
+    updateFullscreenButton();
+    setTimeout(scheduleFit,150);
+  }
+}
+function fullscreenChanged(){
+  fallbackPresentation=false;
+  updateFullscreenButton();
+}
+document.addEventListener("fullscreenchange",fullscreenChanged);
+document.addEventListener("webkitfullscreenchange",fullscreenChanged);
+$("fullscreenButton").onclick=toggleFullscreen;
+
+function go(n){
+  state.index=Math.max(0,Math.min(slides.length-1,n));
+  render();
+}
+function render(){
+  const s=slides[state.index];
+  $("slide").innerHTML=`
+    <div class="kicker"><span>${s.stage}</span><span>${s.teacher?"🧰 Teacher kit":"📶 Week 2"}</span></div>
+    ${state.index===0?"":`<h2>${s.title}</h2>`}
+    ${s.html()}
+    <div class="foot"><span>⏱ ${s.time}</span><span>${s.teacher?"Teacher reference":"How Devices Connect"}</span></div>`;
+  $("counter").textContent=`${state.index+1} / ${slides.length}`;
+  $("back").disabled=state.index===0;
+  $("next").disabled=state.index===slides.length-1;
+  $("progressBar").style.width=((state.index+1)/slides.length*100)+"%";
+  bind();
+  document.querySelectorAll("#slide textarea").forEach(autoGrow);
+  scheduleFit();
+}
+
+function bind(){
+  document.querySelectorAll("[data-week]").forEach(el=>{
+    el.onclick=()=>openWeek(Number(el.dataset.week));
+  });
+  if($("sortBox"))renderSort();
+
+  if($("playBluetooth")){
+    $("playBluetooth").onclick=()=>{state.bluetoothPlayed=true;render();};
+    $("resetBluetooth").onclick=()=>{state.bluetoothPlayed=false;render();};
+  }
+  if($("relayArea")){
+    renderRelay();
+    $("relayNext").onclick=()=>{
+      state.relay=Math.min(state.relayBlocked?2:4,state.relay+1);
+      renderRelay();
+    };
+    $("relayAgain").onclick=()=>{state.relay=0;renderRelay();};
+    $("relayMode").onclick=()=>{
+      state.relayBlocked=!state.relayBlocked;
+      state.relay=0;render();
+    };
+  }
+  document.querySelectorAll("[data-choice-response]").forEach(el=>{
+    el.oninput=()=>{
+      state.choices[Number(el.dataset.choiceResponse)]=el.value;
+      autoGrow(el);scheduleFit();
+    };
+  });
+  document.querySelectorAll("[data-reason-response]").forEach(el=>{
+    el.oninput=()=>{
+      state.reasons[Number(el.dataset.reasonResponse)]=el.value;
+      autoGrow(el);scheduleFit();
+    };
+  });
+  document.querySelectorAll("[data-final-response]").forEach(el=>{
+    el.oninput=()=>{
+      state.responses[Number(el.dataset.finalResponse)]=el.value;
+      autoGrow(el);scheduleFit();
+    };
+  });
+  document.querySelectorAll("[data-problem]").forEach(el=>{
+    el.onclick=()=>{
+      const i=Number(el.dataset.problem);
+      state.problemFeedback[i]=problemAnswers[i];
+      render();
+    };
+  });
+  if($("learnerId")){
+    $("learnerId").oninput=e=>{state.learnerId=e.target.value;};
+    $("evidenceNote").oninput=e=>{
+      state.evidenceNote=e.target.value;
+      autoGrow(e.target);scheduleFit();
+    };
+    document.querySelectorAll("[data-observation]").forEach(el=>{
+      el.onchange=()=>{state.observations[Number(el.dataset.observation)]=el.value;};
+    });
+    $("exportRecord").onclick=exportRecord;
+  }
+}
+
+function renderSort(){
+  if(state.sortIndex>=sortItems.length){
+    $("sortBox").innerHTML=`<div class="tip">🌟 You have tried all four examples.<br>
+      Explain one wired connection and one wireless connection.</div>
+      <button id="restartSort" style="margin-top:12px">Try the sorting again</button>`;
+    $("restartSort").onclick=()=>{
+      state.sortIndex=0;state.sortFeedback="";renderSort();
+    };
+    scheduleFit();return;
+  }
+  const q=sortItems[state.sortIndex];
+  $("sortBox").innerHTML=`<div class="card yellow center">
+    ${art(q[0])}<h3>${q[1]}</h3><p>Is this wired or wireless?</p>
+    <div class="optionrow" style="justify-content:center">
+      <button data-sort="wired">Wired</button>
+      <button data-sort="wireless">Wireless</button>
+    </div><div id="sortFeedback" class="feedback" role="status">${esc(state.sortFeedback)}</div>
+    <button id="sortNext" class="small">Next example →</button></div>`;
+  document.querySelectorAll("[data-sort]").forEach(el=>{
+    el.onclick=()=>{
+      state.sortFeedback=el.dataset.sort===q[2]?
+        "⭐ Yes! "+(q[2]==="wired"?
+          "Information travels through the connecting cable.":
+          "Information travels using wireless signals."):
+        "Look again. Does information travel through a connecting cable or by wireless signals?";
+      $("sortFeedback").textContent=state.sortFeedback;
+      scheduleFit();
+    };
+  });
+  $("sortNext").onclick=()=>{
+    state.sortIndex++;state.sortFeedback="";renderSort();
+  };
+  scheduleFit();
+}
+
+function renderRelay(){
+  const r=state.relay,b=state.relayBlocked;
+  const messages=[
+    "Ready: the phone wants an online learning page.",
+    "The request reaches the router through the nearby Wi-Fi connection.",
+    b?
+      "Stop after the router. The local connection remains, but the model’s internet route is unavailable. Can the online page return?":
+      "The request travels beyond the router, through the internet to the online service.",
+    "The online service sends the learning page back through the route to the router.",
+    "The learning page reaches the phone. Return the paper Learning page card."
+  ];
+  $("relayArea").innerHTML=`<div class="flow">
+    <div class="card center peach relaynode ${r===0||r===4?"active":""}">
+      ${art("phone")}<h3>Phone</h3>
+      <p>${r===4?"Learning page received":"Request a learning page"}</p>
+    </div><div class="arrow" aria-hidden="true">↔</div>
+    <div class="card center relaynode ${r===1||r===3?"active":""}">
+      ${art("router")}<h3>Router</h3><p>Local Wi-Fi connection</p>
+    </div><div class="arrow" aria-hidden="true">${b&&r>=2?"✕":"↔"}</div>
+    <div class="card center blue relaynode ${!b&&r===2?"active":""} ${b&&r>=2?"blocked":""}">
+      ${art("internet")}<h3>Internet route</h3>
+      <p>${b?"Unavailable in this model":"To the online service"}</p>
+    </div></div>`;
+  $("relayFeedback").textContent=messages[r];
+  $("relayNext").disabled=r>=(b?2:4);
+  $("relayNext").textContent=$("relayNext").disabled?
+    (b?"Pause: discuss the missing route":"⭐ Learning page received"):
+    "Pass the next message →";
+  scheduleFit();
+}
+
+function openOverlay(kind,label,title,body){
+  lastOverlayFocus=document.activeElement;
+  overlayKind=kind;
+  $("overlayPanel").classList.toggle("notesPanel",kind==="notes");
+  $("overlayLabel").textContent=label;
+  $("overlayTitle").textContent=title;
+  $("overlayBody").innerHTML=body;
+  $("overlay").hidden=false;
+  $("notesButton").setAttribute("aria-expanded",String(kind==="notes"));
+  $("app").setAttribute("inert","");
+  $("closeOverlay").focus({preventScroll:true});
+  scheduleFit();
+}
+function closeOverlay(){
+  $("overlay").hidden=true;
+  $("app").removeAttribute("inert");
+  overlayKind=null;
+  $("notesButton").setAttribute("aria-expanded","false");
+  if(lastOverlayFocus&&lastOverlayFocus.isConnected){
+    lastOverlayFocus.focus({preventScroll:true});
+  }
+}
+function openNotes(){
+  const s=slides[state.index];
+  openOverlay("notes",`Teacher notes · Slide ${state.index+1}`,s.title,s.notes);
+}
+function openWeek(i){
+  const w=journey[i];
+  openOverlay(
+    "week",`${w[0]} Week ${i+1}`,w[1],
+    `<p>By the end of this week: ${esc(w[2])}</p><div class="tip">${
+      i===1?
+      "📍 This is today’s lesson. Compare connections, watch demonstrations and choose what fits each job.":
+      i===0?
+      "↩ Previous lesson preview. Opening this card does not mark the outcome as achieved.":
+      "👀 Journey preview only. This file contains the Week 2 lesson."
+    }</div>`
+  );
+}
+function toast(text){
+  clearTimeout(toastTimer);
+  $("toast").textContent=text;
+  $("toast").hidden=false;
+  toastTimer=setTimeout(()=>{$("toast").hidden=true;},6500);
+}
+function exportRecord(){
+  const lines=[
+    "WEEK 2 — HOW DEVICES CONNECT",
+    "Learner ID: "+(state.learnerId.trim()||"Not entered"),"",
+    "CONNECTION-CHOICE CARDS",
+    ...situations.flatMap((q,i)=>[
+      `${i+1}. ${q}`,
+      "Choice: "+(state.choices[i]||"Not entered"),
+      "Reason: "+(state.reasons[i]||"Not entered"),""
+    ]),
+    "FINAL LEARNING CHECK",
+    ...finalQuestions.flatMap((q,i)=>[
+      `${i+1}. ${q}`,"Response: "+(state.responses[i]||"Not entered"),""
+    ]),
+    "TEACHER OBSERVATIONS",
+    "Distinguishes Bluetooth, Wi-Fi and internet: "+state.observations[0],
+    "Chooses a suitable connection for three situations: "+state.observations[1],
+    "Names an offline activity: "+state.observations[2],"",
+    "Evidence, support and follow-up: "+(state.evidenceNote||"Not entered"),"",
+    "Session record only. No automatic mastery judgement."
+  ];
+  try{
+    const blob=new Blob([lines.join("\r\n")],{type:"text/plain;charset=utf-8"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    const id=(state.learnerId.trim()||"learner").replace(/[^a-zA-Z0-9_-]/g,"_");
+    a.href=url;a.download=`week-2-${id}-observations.txt`;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+    toast("Export requested. If downloads are blocked, open the saved HTML in a browser.");
+  }catch(error){
+    toast("Download unavailable here. Open the saved HTML in a browser.");
+  }
+}
+
+$("closeOverlay").onclick=closeOverlay;
+$("overlay").onclick=e=>{
+  if(e.target===$("overlay")||e.target===$("overlayViewport"))closeOverlay();
+};
+$("back").onclick=()=>go(state.index-1);
+$("next").onclick=()=>go(state.index+1);
+$("startButton").onclick=()=>go(0);
+$("mapButton").onclick=()=>go(1);
+$("teacherButton").onclick=()=>go(teacherStart);
+$("notesButton").onclick=openNotes;
+$("printButton").onclick=()=>{
+  toast("Printing may be blocked in this preview. Open the saved HTML in a browser if needed.");
+  try{window.print();}
+  catch(error){toast("Printing is unavailable here. Open the saved HTML in a browser.");}
+};
+
+document.addEventListener("keydown",e=>{
+  if(!$("overlay").hidden){
+    if(e.key==="Escape"){e.preventDefault();closeOverlay();}
+    if(e.key==="Tab"){
+      e.preventDefault();
+      $("closeOverlay").focus({preventScroll:true});
+    }
+    return;
+  }
+  if(e.key==="Escape"&&fallbackPresentation){
+    fallbackPresentation=false;
+    updateFullscreenButton();
+    return;
+  }
+  const active=document.activeElement;
+  if(active&&(
+    active.closest("input,textarea,select")||active.isContentEditable
+  ))return;
+
+  if(e.key.toLowerCase()==="f"&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    e.preventDefault();toggleFullscreen();return;
+  }
+  if(e.key==="ArrowRight"||e.key==="PageDown"){
+    e.preventDefault();go(state.index+1);
+  }
+  if(e.key==="ArrowLeft"||e.key==="PageUp"){
+    e.preventDefault();go(state.index-1);
+  }
+  if(["ArrowUp","ArrowDown"," "].includes(e.key)&&
+     !(active&&active.closest("button,a"))){
+    e.preventDefault();
+  }
+});
+
+updateFullscreenButton();
+render();
+</script>
+</body>
+</html>
